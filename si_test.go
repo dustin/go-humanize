@@ -142,6 +142,15 @@ func TestParseSIGreekMu(t *testing.T) {
 	}
 }
 
+func TestParseSIUnicodeSpaces(t *testing.T) {
+	for _, input := range []string{"1\u00a0km", "1\u202fkm", "1\u2009km"} {
+		got, unit, err := ParseSI(input)
+		if err != nil || got != 1000 || unit != "m" {
+			t.Errorf("ParseSI(%q) = (%g, %q, %v), want (1000, \"m\", nil)", input, got, unit, err)
+		}
+	}
+}
+
 // There was a report that zeroes were being truncated incorrectly
 func TestBug106(t *testing.T) {
 	tests := []struct {
