@@ -81,3 +81,24 @@ func TestFormatFloat(t *testing.T) {
 	}
 
 }
+
+// FormatFloat documents 9 as the highest allowed precision, but a format
+// asking for more decimal places indexed past the 10-entry rounding
+// tables and panicked. It must honor the documented cap instead.
+func TestFormatFloatPrecisionAboveNine(t *testing.T) {
+	tests := []TestStruct{
+		{"10 decimals", "#.##########", 1.5, "1.500000000"},
+		{"12 decimals", "#.############", 12345.6789, "12345.678900000"},
+		{"10 decimals with thousands separator", "#,###.##########", 12345.6789, "12,345.678900000"},
+		{"10 decimals rounding carry", "#.##########", 1.9999999999, "2.000000000"},
+		{"9 decimals unchanged", "#.#########", 1.5, "1.500000000"},
+	}
+
+	for _, test := range tests {
+		got := FormatFloat(test.format, test.num)
+		if got != test.formatted {
+			t.Errorf("On %v (%v, %v), got %v, wanted %v",
+				test.name, test.format, test.num, got, test.formatted)
+		}
+	}
+}

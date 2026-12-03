@@ -145,6 +145,13 @@ func FormatFloat(format string, n float64) string {
 		}
 	}
 
+	// The documented maximum precision is 9 digits after the decimal
+	// symbol. A format asking for more indexed past the 10-entry
+	// rounding tables and panicked; honor the documented cap instead.
+	if precision > 9 {
+		precision = 9
+	}
+
 	// generate sign part
 	var signStr string
 	if n >= 0.000000001 {
