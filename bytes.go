@@ -3,6 +3,7 @@ package humanize
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"math/bits"
 	"strconv"
 	"strings"
@@ -75,42 +76,95 @@ func countDigits(n int64) int {
 	return digits
 }
 
+// roundHalfUp returns round(num/den) using exact integer arithmetic (no
+// floating point), via round(a/b) == floor((2a+b) / (2b)) for b > 0.
+func roundHalfUp(num, den *big.Int) *big.Int {
+	twoNum := new(big.Int).Lsh(num, 1)
+	twoNum.Add(twoNum, den)
+	twoDen := new(big.Int).Lsh(den, 1)
+	return twoNum.Div(twoNum, twoDen)
+}
+
+func countDigitsBig(n *big.Int) int {
+	if n.Sign() == 0 {
+		return 0
+	}
+	return len(n.String())
+}
+
+// scaledValue returns round(s/denom * 10^digits) as a big.Int, i.e. the
+// value to display scaled up so it can be printed with exactly digits
+// decimal places, plus the integer-digit count of that rounded value. Using
+// exact integer arithmetic throughout (rather than float64, which cannot
+// exactly represent every ratio or uint64 near math.MaxUint64) avoids
+// flipping the result at a .5 decimal boundary (see #182).
+func scaledValue(s, denom uint64, digits int) (scaled *big.Int, intDigits int) {
+	num := new(big.Int).SetUint64(s)
+	tenPow := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(digits)), nil)
+	num.Mul(num, tenPow)
+	den := new(big.Int).SetUint64(denom)
+	scaled = roundHalfUp(num, den)
+	intPart := new(big.Int).Div(scaled, tenPow)
+	return scaled, countDigitsBig(intPart)
+}
+
+// formatScaled renders scaled (a value multiplied by 10^digits, per
+// scaledValue) as a fixed-point decimal string with exactly digits places.
+func formatScaled(scaled *big.Int, digits int) string {
+	s := scaled.String()
+	if digits == 0 {
+		return s
+	}
+	for len(s) <= digits {
+		s = "0" + s
+	}
+	return s[:len(s)-digits] + "." + s[len(s)-digits:]
+}
+
 func humanateBytes(s uint64, base float64, minDigits int, sizes []string) string {
 	if s < 10 {
 		return fmt.Sprintf("%d B", s)
 	}
-	e := math.Floor(logn(float64(s), base))
-	val := float64(s) / math.Pow(base, e)
 
-	// Determine how many decimal places to keep based on the unrounded
-	// value's integer-digit count, then round exactly once to that
-	// precision. Rounding first to a fixed precision and then again when
-	// formatting (double rounding) can flip the result at a boundary due
-	// to floating point error (see #103).
-	intDigits := countDigits(int64(val))
+	baseU := uint64(base)
+	powers := make([]uint64, len(sizes))
+	powers[0] = 1
+	for i := 1; i < len(sizes); i++ {
+		powers[i] = powers[i-1] * baseU
+	}
+
+	// Find the largest unit whose power doesn't exceed s, via exact integer
+	// comparison rather than a floating-point logarithm.
+	e := 0
+	for e < len(sizes)-1 && s >= powers[e+1] {
+		e++
+	}
+
+	intDigits := countDigits(int64(s / powers[e]))
 	digits := max(minDigits-intDigits, 0)
-	rounding := math.Pow10(digits)
-	val = math.Floor(val*rounding+0.5) / rounding
+	scaled, newIntDigits := scaledValue(s, powers[e], digits)
 
 	// Rounding may have carried into an additional integer digit (e.g.
 	// 9.996 -> 10.0), which means fewer decimal places should be shown
 	// than originally computed.
-	if newIntDigits := countDigits(int64(val)); newIntDigits > intDigits {
+	if newIntDigits > intDigits {
 		digits = max(digits-(newIntDigits-intDigits), 0)
+		scaled, _ = scaledValue(s, powers[e], digits)
 	}
 
-	// A rounded value may now fit the next unit (1000 kB -> 1.0 MB).
-	// Recompute the precision for that unit without rounding the input again.
-	if val >= base && int(e)+1 < len(sizes) {
+	// A rounded value may now equal or exceed the next unit (1000 kB ->
+	// 1.0 MB). A carry can only ever push the rounded value up to exactly
+	// base (never past it), since intDigits above was computed from a value
+	// strictly less than base, so comparing for equality is sufficient.
+	tenPow := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(digits)), nil)
+	intPart := new(big.Int).Div(scaled, tenPow)
+	if e+1 < len(sizes) && intPart.Cmp(new(big.Int).SetUint64(baseU)) >= 0 {
 		e++
-		val /= base
-		digits = max(minDigits-countDigits(int64(val)), 0)
+		digits = max(minDigits-1, 0)
+		scaled = new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(digits)), nil)
 	}
-	suffix := sizes[int(e)]
 
-	ff := "%%.%df %%s"
-	f := fmt.Sprintf(ff, digits)
-	return fmt.Sprintf(f, val, suffix)
+	return fmt.Sprintf("%s %s", formatScaled(scaled, digits), sizes[e])
 }
 
 // Bytes produces a human-readable representation of an SI size.

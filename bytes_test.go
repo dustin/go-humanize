@@ -1,6 +1,7 @@
 package humanize
 
 import (
+	"math"
 	"testing"
 )
 
@@ -200,6 +201,16 @@ func TestBytesPromoteRoundedUnits(t *testing.T) {
 		{"no fractional digits", BytesN(999500, 0), "1 MB"},
 		{"highest SI unit", Bytes(^uint64(0)), "18 EB"},
 		{"highest IEC unit", IBytes(^uint64(0)), "16 EiB"},
+
+		// #182: 1005000 is exactly 1.005 MB. float64(1.005)*100 rounds down
+		// to 100.49999999999999, flipping the half-up rounding the wrong
+		// way at this boundary.
+		{"half boundary rounds up, not down", BytesN(1005000, 3), "1.01 MB"},
+		{"half boundary with more digits", BytesN(1005000, 6), "1.00500 MB"},
+
+		// Large uint64 values near math.MaxUint64 aren't exactly
+		// representable as float64; exact integer arithmetic is.
+		{"near MaxUint64, exact", BytesN(math.MaxUint64, 6), "18.4467 EB"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
