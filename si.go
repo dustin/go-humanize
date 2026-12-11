@@ -155,6 +155,15 @@ func SIWithDigits(input float64, decimals int, unit string) string {
 	return FtoaWithDigits(value, decimals) + " " + prefix + unit
 }
 
+// SIWithFixedDigits works like SIWithDigits but keeps trailing zeros.
+// Decimals is clamped to the range 0 to 6, the precision used by SI.
+// For example, SIWithFixedDigits(1000000, 2, "B") returns "1.00 MB".
+func SIWithFixedDigits(input float64, decimals int, unit string) string {
+	value, prefix := ComputeSI(input)
+	digits := max(0, min(decimals, 6))
+	return stripTrailingDigits(strconv.FormatFloat(value, 'f', 6, 64), digits) + " " + prefix + unit
+}
+
 var errInvalid = errors.New("invalid input")
 
 // ParseSI parses an SI string back into the number and unit.

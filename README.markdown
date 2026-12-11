@@ -88,7 +88,8 @@ Format numbers with [SI notation][sinotation].
 Example:
 
 ```go
-humanize.SI(0.00000000223, "M") // 2.23 nM
+humanize.SI(0.00000000223, "M")           // 2.23 nM
+humanize.SIWithFixedDigits(1000000, 2, "B") // 1.00 MB
 ```
 
 ## English-specific functions
