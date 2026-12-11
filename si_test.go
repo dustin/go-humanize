@@ -257,3 +257,33 @@ func TestComputeSINonFinite(t *testing.T) {
 		}
 	}
 }
+
+func TestSIWithFixedDigits(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		value    float64
+		decimals int
+		want     string
+	}{
+		{"whole", 1e6, 2, "1.00 MB"},
+		{"fraction", 1250, 3, "1.250 kB"},
+		{"matches SIWithDigits truncation", 1299, 2, "1.29 kB"},
+		{"negative micro", -1.25e-6, 2, "-1.25 µB"},
+		{"zero places", 1250, 0, "1 kB"},
+		{"negative places", 1250, -1, "1 kB"},
+		{"six-place ceiling", 1250, 100, "1.250000 kB"},
+		{"zero", 0, 2, "0.00 B"},
+		{"nan", math.NaN(), 2, "NaN B"},
+		{"infinity", math.Inf(1), 2, "+Inf B"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := SIWithFixedDigits(tc.value, tc.decimals, "B"); got != tc.want {
+				t.Errorf("SIWithFixedDigits(%v, %d, B) = %q, want %q", tc.value, tc.decimals, got, tc.want)
+			}
+		})
+	}
+
+	if got := SIWithDigits(1250, 3, "B"); got != "1.25 kB" {
+		t.Errorf("SIWithDigits(1250, 3, B) = %q, want 1.25 kB", got)
+	}
+}
