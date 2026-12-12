@@ -156,6 +156,16 @@ func TestBigBytes(t *testing.T) {
 	}.validate(t)
 }
 
+func TestBigBytesKeepLowerUnits(t *testing.T) {
+	// The last byte puts the value just above the halfway point.
+	testList{
+		{"10.5 MB", bbyte(10*MByte + MByte/2), "10 MB"},
+		{"10.5 MB + 1 B", bbyte(10*MByte + MByte/2 + 1), "11 MB"},
+		{"10.5 GiB + 1 B", bibyte(10*GiByte + GiByte/2 + 1), "11 GiB"},
+		{"1 MiB + 52429 B", bibyte(MiByte + 52429), "1.1 MiB"},
+	}.validate(t)
+}
+
 func TestBigBytesPromoteRoundedUnits(t *testing.T) {
 	for _, tt := range []struct {
 		name     string
