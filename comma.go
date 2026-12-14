@@ -123,33 +123,26 @@ func CommafWithDigits(f float64, decimals int) string {
 // BigComma produces a string form of the given big.Int in base 10
 // with commas after every three orders of magnitude.
 func BigComma(bin *big.Int) string {
-	b := new(big.Int).Set(bin)
-	sign := ""
-	if b.Sign() < 0 {
-		sign = "-"
-		b.Abs(b)
+	s := bin.String()
+	digits := len(s)
+	if bin.Sign() < 0 {
+		digits--
+	}
+	if digits <= 3 {
+		return s
 	}
 
-	athousand := big.NewInt(1000)
-	c := (&big.Int{}).Set(b)
-	_, m := oom(c, athousand)
-	parts := make([]string, m+1)
-	j := len(parts) - 1
-
-	mod := &big.Int{}
-	for b.Cmp(athousand) >= 0 {
-		b.DivMod(b, athousand, mod)
-		parts[j] = strconv.FormatInt(mod.Int64(), 10)
-		switch len(parts[j]) {
-		case 2:
-			parts[j] = "0" + parts[j]
-		case 1:
-			parts[j] = "00" + parts[j]
-		}
-		j--
+	// Keep the sign in the first group, but count only digits for grouping.
+	commas := (digits - 1) / 3
+	first := len(s) - 3*commas
+	var buf strings.Builder
+	buf.Grow(len(s) + commas)
+	buf.WriteString(s[:first])
+	for i := first; i < len(s); i += 3 {
+		buf.WriteByte(',')
+		buf.WriteString(s[i : i+3])
 	}
-	parts[j] = strconv.Itoa(int(b.Int64()))
-	return sign + strings.Join(parts[j:], ",")
+	return buf.String()
 }
 
 // ParseComma parses a string produced by Comma.

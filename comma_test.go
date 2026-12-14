@@ -100,6 +100,14 @@ func BenchmarkBigCommas(b *testing.B) {
 	}
 }
 
+func BenchmarkBigComma1024Bits(b *testing.B) {
+	n := new(big.Int).Lsh(big.NewInt(1), 1023)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		BigComma(n)
+	}
+}
+
 func bigComma(i int64) string {
 	return BigComma(big.NewInt(i))
 }
@@ -134,6 +142,8 @@ func TestBigCommas(t *testing.T) {
 
 func TestVeryBigCommas(t *testing.T) {
 	tests := []struct{ in, exp string }{
+		{"100000000000000000000", "100,000,000,000,000,000,000"},
+		{"-100000000000000000001", "-100,000,000,000,000,000,001"},
 		{
 			"84889279597249724975972597249849757294578485",
 			"84,889,279,597,249,724,975,972,597,249,849,757,294,578,485",
