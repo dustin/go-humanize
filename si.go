@@ -72,7 +72,7 @@ func revfmap(in map[float64]string) map[string]float64 {
 var riParseRegex *regexp.Regexp
 
 func init() {
-	ri := `^([\-0-9.]+)\s?([`
+	ri := `^([\-0-9.]+)[\s\p{Zs}]?([`
 	for _, v := range siPrefixTable {
 		ri += v
 	}
