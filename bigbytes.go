@@ -110,6 +110,9 @@ var bigBytesSizeTable = map[string]*big.Int{
 var ten = big.NewInt(10)
 
 func humanateBigBytes(s, base *big.Int, sizes []string) string {
+	if s.Sign() < 0 {
+		return "-" + humanateBigBytes(new(big.Int).Neg(s), base, sizes)
+	}
 	if s.Cmp(ten) < 0 {
 		return fmt.Sprintf("%d B", s)
 	}
@@ -159,6 +162,10 @@ func BigIBytes(s *big.Int) string {
 // ParseBigBytes("42 MB") -> 42000000, nil
 // ParseBigBytes("42 mib") -> 44040192, nil
 func ParseBigBytes(s string) (*big.Int, error) {
+	negative := strings.HasPrefix(s, "-")
+	if negative {
+		s = s[1:]
+	}
 	lastDigit := 0
 	hasComma := false
 	for _, r := range s {
@@ -188,6 +195,9 @@ func ParseBigBytes(s string) (*big.Int, error) {
 		val.Mul(val, mv)
 		rv := &big.Int{}
 		rv.Div(val.Num(), val.Denom())
+		if negative {
+			rv.Neg(rv)
+		}
 		return rv, nil
 	}
 
