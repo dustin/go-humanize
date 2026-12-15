@@ -15,6 +15,9 @@ func TestPluralWord(t *testing.T) {
 		{-1, "object", "", "objects"},
 		{42, "object", "", "objects"},
 		{2, "vax", "vaxen", "vaxen"},
+		{1, "branch", "", "branch"},
+		{2, "branch", "refs", "refs"},
+		{2, "stomach", "", "stomachs"},
 
 		// special cases
 		{2, "index", "", "indices"},
@@ -23,6 +26,8 @@ func TestPluralWord(t *testing.T) {
 		{2, "bus", "", "buses"},
 		{2, "bush", "", "bushes"},
 		{2, "watch", "", "watches"},
+		{2, "branch", "", "branches"},
+		{2, "inch", "", "inches"},
 		{2, "box", "", "boxes"},
 
 		// ending with 'o' preceded by a consonant
@@ -47,6 +52,7 @@ func TestPlural(t *testing.T) {
 	}{
 		{1, "object", "", "1 object"},
 		{42, "object", "", "42 objects"},
+		{2, "branch", "", "2 branches"},
 		{1234567, "object", "", "1,234,567 objects"},
 	}
 	for _, tt := range tests {
