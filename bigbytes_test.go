@@ -156,6 +156,44 @@ func TestBigBytes(t *testing.T) {
 	}.validate(t)
 }
 
+func TestBigBytesNegative(t *testing.T) {
+	for _, tt := range []struct {
+		in  int64
+		si  string
+		iec string
+	}{
+		{-5, "-5 B", "-5 B"},
+		{-999, "-999 B", "-999 B"},
+		{-82854982, "-83 MB", "-79 MiB"},
+	} {
+		in := big.NewInt(tt.in)
+		if got := BigBytes(in); got != tt.si {
+			t.Errorf("BigBytes(%d) = %q, want %q", tt.in, got, tt.si)
+		}
+		if got := BigIBytes(in); got != tt.iec {
+			t.Errorf("BigIBytes(%d) = %q, want %q", tt.in, got, tt.iec)
+		}
+		if in.Int64() != tt.in {
+			t.Errorf("formatting changed input to %v", in)
+		}
+	}
+
+	for _, tt := range []struct {
+		in   string
+		want string
+	}{
+		{"-42 MB", "-42000000"},
+		{"-42.5 MiB", "-44564480"},
+	} {
+		got, err := ParseBigBytes(tt.in)
+		if err != nil {
+			t.Errorf("ParseBigBytes(%q): %v", tt.in, err)
+		} else if got.String() != tt.want {
+			t.Errorf("ParseBigBytes(%q) = %v, want %v", tt.in, got, tt.want)
+		}
+	}
+}
+
 func TestBigBytesPromoteRoundedUnits(t *testing.T) {
 	for _, tt := range []struct {
 		name     string
