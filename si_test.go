@@ -127,6 +127,20 @@ func TestSIWithDigits(t *testing.T) {
 	}
 }
 
+func TestParseSINonFiniteRoundTrip(t *testing.T) {
+	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		formatted := SI(value, "F")
+		got, unit, err := ParseSI(formatted)
+		if err != nil {
+			t.Errorf("ParseSI(%q) returned error: %v", formatted, err)
+			continue
+		}
+		if unit != "F" || (got != value && !(math.IsNaN(got) && math.IsNaN(value))) {
+			t.Errorf("ParseSI(%q) = (%v, %q), want (%v, %q)", formatted, got, unit, value, "F")
+		}
+	}
+}
+
 func BenchmarkParseSI(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		ParseSI("2.2346ZB")
