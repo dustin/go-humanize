@@ -116,9 +116,10 @@ func CustomRelTime(a, b time.Time, albl, blbl string, magnitudes []RelTimeMagnit
 	}
 	s := fmt.Sprintf(mag.Format, args...)
 	if lbl == "" {
-		// When the label is empty, trim the whitespace its "%s"
-		// placeholder would otherwise leave behind (e.g. a trailing
-		// space in "3 weeks %s").
+		// A custom format may place the label before the duration.
+		if strings.HasPrefix(mag.Format, "%s") {
+			s = strings.TrimLeft(s, " ")
+		}
 		s = strings.TrimRight(s, " ")
 	}
 	return s

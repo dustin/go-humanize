@@ -47,6 +47,18 @@ func TestRelTimeEmptyLabel(t *testing.T) {
 	}.validate(t)
 }
 
+func TestCustomRelTimeLeadingLabel(t *testing.T) {
+	now := time.Unix(0, 0)
+	later := now.Add(3 * time.Hour)
+	prefix := []RelTimeMagnitude{{Day, "%s %d hours", time.Hour}}
+	indented := []RelTimeMagnitude{{Day, "  %d hours", time.Hour}}
+	testList{
+		{"empty prefix", CustomRelTime(now, later, "", "", prefix), "3 hours"},
+		{"non-empty prefix", CustomRelTime(now, later, "in", "", prefix), "in 3 hours"},
+		{"literal indentation", CustomRelTime(now, later, "", "", indented), "  3 hours"},
+	}.validate(t)
+}
+
 func TestReltimeOffbyone(t *testing.T) {
 	testList{
 		{"1w-1", RelTime(time.Unix(0, 0), time.Unix(7*24*60*60, -1), "ago", ""), "6 days ago"},
