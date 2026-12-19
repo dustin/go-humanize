@@ -2,6 +2,7 @@ package humanize
 
 import (
 	"fmt"
+	"math"
 	"math/rand"
 	"reflect"
 	"regexp"
@@ -19,6 +20,9 @@ func TestFtoa(t *testing.T) {
 		{"2.2", Ftoa(2.2), "2.2"},
 		{"2.02", Ftoa(2.02), "2.02"},
 		{"200.02", Ftoa(200.02), "200.02"},
+		{"-0", Ftoa(math.Copysign(0, -1)), "0"},
+		{"-1e-7", Ftoa(-1e-7), "0"},
+		{"-0.01", Ftoa(-0.01), "-0.01"},
 	}.validate(t)
 }
 
@@ -29,6 +33,9 @@ func TestFtoaWithDigits(t *testing.T) {
 		{"1.23, 1", FtoaWithDigits(1.23, 1), "1.2"},
 		{"1.23, 2", FtoaWithDigits(1.23, 2), "1.23"},
 		{"1.23, 3", FtoaWithDigits(1.23, 3), "1.23"},
+		{"-0.001, 2", FtoaWithDigits(-0.001, 2), "0"},
+		{"-0.001, 0", FtoaWithDigits(-0.001, 0), "0"},
+		{"-0.01, 2", FtoaWithDigits(-0.01, 2), "-0.01"},
 	}.validate(t)
 }
 
