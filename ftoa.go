@@ -6,21 +6,14 @@ import (
 )
 
 func stripTrailingZeros(s string) string {
-	if !strings.ContainsRune(s, '.') {
-		return s
+	if strings.ContainsRune(s, '.') {
+		s = strings.TrimRight(s, "0")
+		s = strings.TrimSuffix(s, ".")
 	}
-	offset := len(s) - 1
-	for offset > 0 {
-		if s[offset] == '.' {
-			offset--
-			break
-		}
-		if s[offset] != '0' {
-			break
-		}
-		offset--
+	if s == "-0" {
+		return "0"
 	}
-	return s[:offset+1]
+	return s
 }
 
 func stripTrailingDigits(s string, digits int) string {
