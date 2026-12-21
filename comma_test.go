@@ -3,6 +3,7 @@ package humanize
 import (
 	"math"
 	"math/big"
+	"strconv"
 	"testing"
 )
 
@@ -11,6 +12,9 @@ func TestCommas(t *testing.T) {
 		{"0", Comma(0), "0"},
 		{"10", Comma(10), "10"},
 		{"100", Comma(100), "100"},
+		{"999", Comma(999), "999"},
+		{"-999", Comma(-999), "-999"},
+		{"-1,002,003", Comma(-1002003), "-1,002,003"},
 		{"1,000", Comma(1000), "1,000"},
 		{"10,000", Comma(10000), "10,000"},
 		{"100,000", Comma(100000), "100,000"},
@@ -85,6 +89,16 @@ func TestCommafs(t *testing.T) {
 func BenchmarkCommas(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		Comma(1234567890)
+	}
+}
+
+func BenchmarkCommaSizes(b *testing.B) {
+	for _, v := range []int64{0, 42, 999, 1000, 1000000, -1234567890, math.MaxInt64, math.MinInt64} {
+		b.Run(strconv.FormatInt(v, 10), func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				Comma(v)
+			}
+		})
 	}
 }
 
