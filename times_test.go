@@ -132,3 +132,30 @@ func TestCustomRelTime(t *testing.T) {
 		{"a while from now", customRelTime(now.Add(+LongTime)), "444 months from now"},
 	}.validate(t)
 }
+
+func TestCustomRelTimeEmptyMagnitudes(t *testing.T) {
+	defer func() {
+		r := recover()
+		if r != "humanize: CustomRelTime: magnitudes must not be empty" {
+			t.Errorf("unexpected panic: %v", r)
+		}
+	}()
+	CustomRelTime(time.Now(), time.Now().Add(time.Hour), "ago", "from now", nil)
+	t.Error("expected panic for empty magnitudes")
+}
+
+func TestCustomRelTimeNonPositiveDivBy(t *testing.T) {
+	for _, divBy := range []time.Duration{0, -time.Second} {
+		func() {
+			defer func() {
+				r := recover()
+				if r != "humanize: CustomRelTime: DivBy must be positive" {
+					t.Errorf("DivBy %d: unexpected panic: %v", divBy, r)
+				}
+			}()
+			magnitudes := []RelTimeMagnitude{{time.Hour, "%d hours %s", divBy}}
+			CustomRelTime(time.Now(), time.Now().Add(2*time.Hour), "ago", "from now", magnitudes)
+			t.Errorf("DivBy %d: expected panic", divBy)
+		}()
+	}
+}
