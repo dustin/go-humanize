@@ -13,48 +13,42 @@ import (
 //
 // e.g. Comma(834142) -> 834,142
 func Comma(v int64) string {
-	// Shortcut for [0, 7]
-	if v&^0b111 == 0 {
-		return string([]byte{byte(v) + 48})
+	if -1000 < v && v < 1000 {
+		return strconv.FormatInt(v, 10)
 	}
-
-	// Min int64 can't be negated to a usable value, so it has to be special cased.
+	// The magnitude of MinInt64 cannot be represented as an int64.
 	if v == math.MinInt64 {
 		return "-9,223,372,036,854,775,808"
 	}
-	// Counting the number of digits.
-	var count byte = 0
-	for n := v; n != 0; n = n / 10 {
-		count++
+
+	negative := v < 0
+	if negative {
+		v = -v
 	}
 
-	count += (count - 1) / 3
-	if v < 0 {
-		v = 0 - v
-		count++
+	// Fill from the right so we don't need to count digits first.
+	var buf [19 + 6 + 1]byte // digits, commas, sign
+	i := len(buf)
+	for v >= 1000 {
+		group := v % 1000
+		v /= 1000
+		i -= 4
+		buf[i] = ','
+		buf[i+1] = '0' + byte(group/100)
+		buf[i+2] = '0' + byte(group/10%10)
+		buf[i+3] = '0' + byte(group%10)
 	}
-	output := make([]byte, count)
-	j := len(output) - 1
-
-	var counter byte = 0
-	for v > 9 {
-		output[j] = byte(v%10) + 48
-		v = v / 10
-		j--
-		if counter == 2 {
-			counter = 0
-			output[j] = ','
-			j--
-		} else {
-			counter++
-		}
+	// The leading group needs no zero padding.
+	for v > 0 {
+		i--
+		buf[i] = '0' + byte(v%10)
+		v /= 10
 	}
-
-	output[j] = byte(v) + 48
-	if j == 1 {
-		output[0] = '-'
+	if negative {
+		i--
+		buf[i] = '-'
 	}
-	return string(output)
+	return string(buf[i:])
 }
 
 // Commaf produces a string form of the given number in base 10 with
