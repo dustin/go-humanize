@@ -133,6 +133,15 @@ func BenchmarkParseSI(b *testing.B) {
 	}
 }
 
+func TestParseSISpacing(t *testing.T) {
+	for _, input := range []string{"2MB", "2 MB", "2  MB", "2\tMB", "2\t\tMB", "2 \t MB"} {
+		got, unit, err := ParseSI(input)
+		if err != nil || got != 2e6 || unit != "B" {
+			t.Errorf("ParseSI(%q) = (%v, %q, %v), want (2000000, %q, nil)", input, got, unit, err, "B")
+		}
+	}
+}
+
 // The Greek letter mu (U+03BC) looks identical to the SI micro sign
 // (U+00B5) and is often typed instead. ParseSI should accept it.
 func TestParseSIGreekMu(t *testing.T) {

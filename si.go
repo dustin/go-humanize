@@ -72,7 +72,8 @@ func revfmap(in map[float64]string) map[string]float64 {
 var riParseRegex *regexp.Regexp
 
 func init() {
-	ri := `^([\-0-9.]+)\s?([`
+	// Allow repeated spaces and tabs, but keep other whitespace to a single character.
+	ri := `^([\-0-9.]+)(?:[ \t]+|\s)?([`
 	for _, v := range siPrefixTable {
 		ri += v
 	}
