@@ -34,7 +34,8 @@ func Time(then time.Time) string {
 // now") and a "%d" that will be replaced by the quantity.
 //
 // The DivBy field is the amount of time the time difference must be
-// divided by in order to display correctly.
+// divided by in order to display correctly.  It must be positive when
+// Format contains a "%d" verb.
 //
 // e.g. if D is 2*time.Minute and you want to display "%d minutes %s"
 // DivBy should be time.Minute so whatever the duration is will be
@@ -82,7 +83,14 @@ func RelTime(a, b time.Time, albl, blbl string) string {
 // In addition to the generic time delta string (e.g. 5 minutes), the
 // labels are used applied so that the label corresponding to the
 // smaller time is applied.
+//
+// Magnitudes must not be empty, and each entry must have a positive
+// DivBy when its Format contains a "%d" verb.
 func CustomRelTime(a, b time.Time, albl, blbl string, magnitudes []RelTimeMagnitude) string {
+	if len(magnitudes) == 0 {
+		panic("humanize: CustomRelTime: magnitudes must not be empty")
+	}
+
 	lbl := albl
 	diff := b.Sub(a)
 
@@ -107,6 +115,9 @@ func CustomRelTime(a, b time.Time, albl, blbl string, magnitudes []RelTimeMagnit
 			case 's':
 				args = append(args, lbl)
 			case 'd':
+				if mag.DivBy <= 0 {
+					panic("humanize: CustomRelTime: DivBy must be positive")
+				}
 				args = append(args, diff/mag.DivBy)
 			}
 			escaped = false
