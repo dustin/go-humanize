@@ -152,11 +152,16 @@ func FormatFloat(format string, n float64) string {
 		precision = 9
 	}
 
-	// generate sign part
+	// At nine decimal places, half a billionth can round up to a
+	// visible digit. Keep the existing sign cutoff at lower precisions.
+	signThreshold := 1e-9
+	if precision == 9 {
+		signThreshold = 0.5e-9
+	}
 	var signStr string
-	if n >= 0.000000001 {
+	if n >= signThreshold {
 		signStr = positiveStr
-	} else if n <= -0.000000001 {
+	} else if n <= -signThreshold {
 		signStr = negativeStr
 		n = -n
 	} else {
