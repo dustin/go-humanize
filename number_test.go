@@ -38,6 +38,11 @@ func TestFormatFloat(t *testing.T) {
 		{"-Inf", "#", math.Inf(-1), "-Infinity"},
 		{"signStr <= -0.000000001", "", -0.000000002, "-0.00"},
 		{"signStr = 0", "", 0, "0.00"},
+		{"round up at ninth place", "#.#########", 9e-10, "0.000000001"},
+		{"negative ninth place", "#", -9e-10, "-0.000000001"},
+		{"half at ninth place", "+#", 5e-10, "+0.000000001"},
+		{"below half at ninth place", "#", -4e-10, "0.000000000"},
+		{"below cutoff at lower precision", "", -9e-10, "0.00"},
 		{"Format directive must start with +", "+000", 12345.6789, "+12345.678900000"},
 	}
 
