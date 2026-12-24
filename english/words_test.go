@@ -24,6 +24,10 @@ func TestPluralWord(t *testing.T) {
 		{2, "bush", "", "bushes"},
 		{2, "watch", "", "watches"},
 		{2, "box", "", "boxes"},
+		{2, "buzz", "", "buzzes"},
+		{2, "jazz", "", "jazzes"},
+		{2, "topaz", "", "topazes"},
+		{2, "waltz", "", "waltzes"},
 
 		// ending with 'o' preceded by a consonant
 		{2, "hero", "", "heroes"},
