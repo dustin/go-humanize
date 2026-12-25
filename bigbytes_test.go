@@ -199,6 +199,47 @@ func TestBigBytesPromoteRoundedUnits(t *testing.T) {
 	}
 }
 
+func TestBigBytesRoundToTen(t *testing.T) {
+	mul := func(n int64, unit *big.Int) *big.Int {
+		return new(big.Int).Mul(big.NewInt(n), unit)
+	}
+
+	tests := []struct {
+		name   string
+		format func(*big.Int) string
+		in     *big.Int
+		want   string
+	}{
+		{"SI below boundary", BigBytes, big.NewInt(9949), "9.9 kB"},
+		{"SI at boundary", BigBytes, big.NewInt(9950), "10 kB"},
+		{"SI above boundary", BigBytes, big.NewInt(9951), "10 kB"},
+		{"SI below 10 kB", BigBytes, big.NewInt(9999), "10 kB"},
+		{"SI at 10 kB", BigBytes, big.NewInt(10000), "10 kB"},
+		{"SI below 10 MB", BigBytes, big.NewInt(9999 * KByte), "10 MB"},
+		{"SI below boundary QB", BigBytes, mul(9949, BigRByte), "9.9 QB"},
+		{"SI below 10 QB", BigBytes, mul(9999, BigRByte), "10 QB"},
+		{"IEC below boundary", BigIBytes, big.NewInt(10188), "9.9 KiB"},
+		{"IEC above boundary", BigIBytes, big.NewInt(10189), "10 KiB"},
+		{"IEC below 10 KiB", BigIBytes, big.NewInt(10239), "10 KiB"},
+		{"IEC at 10 KiB", BigIBytes, big.NewInt(10240), "10 KiB"},
+		{"IEC below 10 MiB", BigIBytes, big.NewInt(10239 * KiByte), "10 MiB"},
+		{"IEC below boundary QiB", BigIBytes, mul(10188, BigRiByte), "9.9 QiB"},
+		{"IEC below 10 QiB", BigIBytes, mul(10239, BigRiByte), "10 QiB"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			before := new(big.Int).Set(tt.in)
+			if got := tt.format(tt.in); got != tt.want {
+				t.Errorf("format(%s) = %q, want %q", tt.in, got, tt.want)
+			}
+			if tt.in.Cmp(before) != 0 {
+				t.Fatal("format changed its input")
+			}
+		})
+	}
+}
+
 func TestVeryBigBytes(t *testing.T) {
 	b, _ := (&big.Int{}).SetString("15347691069326346944512", 10)
 	s := BigBytes(b)

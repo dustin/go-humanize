@@ -123,7 +123,9 @@ func humanateBigBytes(s, base *big.Int, sizes []string) string {
 	}
 	suffix := sizes[mag]
 	f := "%.0f %s"
-	if val < 10 {
+	// Values >= 9.95 round to 10 at one decimal place; omit the decimal
+	// so they format as "10 <unit>" rather than "10.0 <unit>".
+	if val < 9.95 {
 		f = "%.1f %s"
 	}
 
