@@ -46,6 +46,7 @@ func TestPlural(t *testing.T) {
 		want             string
 	}{
 		{1, "object", "", "1 object"},
+		{-2, "person", "people", "-2 people"},
 		{42, "object", "", "42 objects"},
 		{1234567, "object", "", "1,234,567 objects"},
 	}
@@ -65,6 +66,7 @@ func TestWordSeries(t *testing.T) {
 		{[]string{}, "and", ""},
 		{[]string{"foo"}, "and", "foo"},
 		{[]string{"foo", "bar"}, "and", "foo and bar"},
+		{[]string{"50%", "100%"}, "", "50%  100%"},
 		{[]string{"foo", "bar", "baz"}, "and", "foo, bar and baz"},
 		{[]string{"foo", "bar", "baz"}, "or", "foo, bar or baz"},
 	}
@@ -84,6 +86,7 @@ func TestOxfordWordSeries(t *testing.T) {
 		{[]string{}, "and", ""},
 		{[]string{"foo"}, "and", "foo"},
 		{[]string{"foo", "bar"}, "and", "foo and bar"},
+		{[]string{"50%", "100%"}, "", "50%  100%"},
 		{[]string{"foo", "bar", "baz"}, "and", "foo, bar, and baz"},
 		{[]string{"foo", "bar", "baz"}, "or", "foo, bar, or baz"},
 	}
@@ -91,5 +94,35 @@ func TestOxfordWordSeries(t *testing.T) {
 		if got := OxfordWordSeries(tt.words, tt.conjunction); got != tt.want {
 			t.Errorf("OxfordWordSeries(%q, %q)=%q; want: %q", tt.words, tt.conjunction, got, tt.want)
 		}
+	}
+}
+
+var benchmarkResult string
+
+func BenchmarkPlural(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		benchmarkResult = Plural(1234567, "object", "")
+	}
+}
+
+func BenchmarkWordSeries(b *testing.B) {
+	for _, tc := range []struct {
+		name  string
+		words []string
+	}{
+		{"one", []string{"red"}},
+		{"two", []string{"red", "green"}},
+		{"three", []string{"red", "green", "blue"}},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				benchmarkResult = WordSeries(tc.words, "and")
+			}
+		})
+		b.Run("Oxford/"+tc.name, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				benchmarkResult = OxfordWordSeries(tc.words, "and")
+			}
+		})
 	}
 }

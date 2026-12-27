@@ -2,7 +2,6 @@
 package english
 
 import (
-	"fmt"
 	"strings"
 
 	humanize "github.com/dustin/go-humanize"
@@ -63,7 +62,7 @@ func PluralWord(quantity int, singular, plural string) string {
 // The simple English rules of regular pluralization will be used
 // if the plural form is an empty string (i.e. not explicitly given).
 func Plural(quantity int, singular, plural string) string {
-	return fmt.Sprintf("%s %s", humanize.Comma(int64(quantity)), PluralWord(quantity, singular, plural))
+	return humanize.Comma(int64(quantity)) + " " + PluralWord(quantity, singular, plural)
 }
 
 // WordSeries converts a list of words into a word series in English.
@@ -76,7 +75,7 @@ func WordSeries(words []string, conjunction string) string {
 	case 1:
 		return words[0]
 	default:
-		return fmt.Sprintf("%s %s %s", strings.Join(words[:len(words)-1], ", "), conjunction, words[len(words)-1])
+		return strings.Join(words[:len(words)-1], ", ") + " " + conjunction + " " + words[len(words)-1]
 	}
 }
 
@@ -91,8 +90,8 @@ func OxfordWordSeries(words []string, conjunction string) string {
 	case 1:
 		return words[0]
 	case 2:
-		return strings.Join(words, fmt.Sprintf(" %s ", conjunction))
+		return words[0] + " " + conjunction + " " + words[1]
 	default:
-		return fmt.Sprintf("%s, %s %s", strings.Join(words[:len(words)-1], ", "), conjunction, words[len(words)-1])
+		return strings.Join(words[:len(words)-1], ", ") + ", " + conjunction + " " + words[len(words)-1]
 	}
 }
