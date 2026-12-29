@@ -10,35 +10,9 @@ Source: https://gist.github.com/gorhill/5285193
 
 import (
 	"math"
+	"math/big"
 	"strconv"
-)
-
-var (
-	renderFloatPrecisionMultipliers = [...]float64{
-		1,
-		10,
-		100,
-		1000,
-		10000,
-		100000,
-		1000000,
-		10000000,
-		100000000,
-		1000000000,
-	}
-
-	renderFloatPrecisionRounders = [...]float64{
-		0.5,
-		0.05,
-		0.005,
-		0.0005,
-		0.00005,
-		0.000005,
-		0.0000005,
-		0.00000005,
-		0.000000005,
-		0.0000000005,
-	}
+	"strings"
 )
 
 // FormatFloat produces a formatted number as string based on the following user-specified criteria:
@@ -145,9 +119,7 @@ func FormatFloat(format string, n float64) string {
 		}
 	}
 
-	// The documented maximum precision is 9 digits after the decimal
-	// symbol. A format asking for more indexed past the 10-entry
-	// rounding tables and panicked; honor the documented cap instead.
+	// The documented maximum precision is 9 digits after the decimal symbol.
 	if precision > 9 {
 		precision = 9
 	}
@@ -164,11 +136,8 @@ func FormatFloat(format string, n float64) string {
 		n = 0.0
 	}
 
-	// split number into integer and fractional parts
-	intf, fracf := math.Modf(n + renderFloatPrecisionRounders[precision])
-
-	// generate integer part string
-	intStr := strconv.FormatFloat(intf, 'f', 0, 64)
+	// split the rounded number into integer and fractional digits
+	intStr, fracStr, _ := strings.Cut(formatHalfUp(n, precision), ".")
 
 	// add thousand separator if required
 	if len(thousandStr) > 0 {
@@ -183,14 +152,16 @@ func FormatFloat(format string, n float64) string {
 		return signStr + intStr
 	}
 
-	// generate fractional part
-	fracStr := strconv.Itoa(int(fracf * renderFloatPrecisionMultipliers[precision]))
-	// may need padding
-	if len(fracStr) < precision {
-		fracStr = "000000000000000"[:precision-len(fracStr)] + fracStr
-	}
-
 	return signStr + intStr + decimalStr + fracStr
+}
+
+// formatHalfUp formats n, which must not be negative, rounding halves up.
+func formatHalfUp(n float64, precision int) string {
+	// strconv breaks ties to even. n is a tie if n * 2^(precision+1) is odd.
+	if math.Mod(math.Ldexp(n, precision+1), 2) == 1 {
+		return new(big.Rat).SetFloat64(n).FloatString(precision)
+	}
+	return strconv.FormatFloat(n, 'f', precision, 64)
 }
 
 // FormatInteger produces a formatted number as string.
