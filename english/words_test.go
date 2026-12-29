@@ -18,6 +18,11 @@ func TestPluralWord(t *testing.T) {
 
 		// special cases
 		{2, "index", "", "indices"},
+		{2, "analysis", "", "analyses"},
+		{2, "axis", "", "axes"},
+		{2, "basis", "", "bases"},
+		{1, "axis", "", "axis"},
+		{2, "axis", "custom", "custom"},
 
 		// ending in a sibilant sound
 		{2, "bus", "", "buses"},

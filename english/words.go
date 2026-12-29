@@ -10,9 +10,12 @@ import (
 
 // These are included because they are common technical terms.
 var specialPlurals = map[string]string{
-	"index":  "indices",
-	"matrix": "matrices",
-	"vertex": "vertices",
+	"analysis": "analyses",
+	"axis":     "axes",
+	"basis":    "bases",
+	"index":    "indices",
+	"matrix":   "matrices",
+	"vertex":   "vertices",
 }
 
 var sibilantEndings = []string{"s", "sh", "tch", "x"}
