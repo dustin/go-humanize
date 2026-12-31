@@ -54,6 +54,7 @@ var (
 //
 // Examples of format strings, given n = 12345.6789:
 // "#,###.##" => "12,345.68"
+// "#,###,###.##" => "12,345.68"
 // "#,###." => "12,346"
 // "#,###" => "12345,679"
 // "#\u202F###,##" => "12 345,68"
@@ -118,18 +119,25 @@ func FormatFloat(format string, n float64) string {
 				formatIndx = formatIndx[1:]
 			}
 
-			// Two directives:
-			//   First is thousands separator
+			// Two or more directives:
+			//   All but the last are the thousands separator,
+			//   which may repeat for each group but must not change
 			//   Raise an error if not followed by 3-digit
 			// 0123456789
 			// 0.000,000
 			// 000,000.00
-			if len(formatIndx) == 2 {
-				if (formatIndx[1] - formatIndx[0]) != 4 {
-					panic("FormatFloat(): thousands separator directive must be followed by 3 digit-specifiers")
-				}
+			// 0,000,000.00
+			if len(formatIndx) >= 2 {
 				thousandStr = string(format[formatIndx[0]])
-				formatIndx = formatIndx[1:]
+				for i := 1; i < len(formatIndx); i++ {
+					if (formatIndx[i] - formatIndx[i-1]) != 4 {
+						panic("FormatFloat(): thousands separator directive must be followed by 3 digit-specifiers")
+					}
+					if i < len(formatIndx)-1 && string(format[formatIndx[i]]) != thousandStr {
+						panic("FormatFloat(): thousands separator directives must all be the same")
+					}
+				}
+				formatIndx = formatIndx[len(formatIndx)-1:]
 			}
 
 			// One directive:
