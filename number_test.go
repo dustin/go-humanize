@@ -102,3 +102,41 @@ func TestFormatFloatPrecisionAboveNine(t *testing.T) {
 		}
 	}
 }
+
+// A format that repeats the thousands separator, as in "#,###,###.##",
+// has more than two directives. It used to fall through every case and
+// silently ignore the whole format (no separators, 9 decimal places).
+func TestFormatFloatRepeatedThousandsSeparator(t *testing.T) {
+	tests := []TestStruct{
+		{"#,###,###.##", "#,###,###.##", 1234567.891, "1,234,567.89"},
+		{"#,###,###,###.##", "#,###,###,###.##", 1234567.891, "1,234,567.89"},
+		{"#.###.###,##", "#.###.###,##", 1234567.891, "1.234.567,89"},
+		{"#,###,###.", "#,###,###.", 1234567.891, "1,234,568"},
+		{"+#,###,###.##", "+#,###,###.##", 1234567.891, "+1,234,567.89"},
+		{"negative", "#,###,###.##", -1234567.891, "-1,234,567.89"},
+		{"small number", "#,###,###.##", 12.3, "12.30"},
+		{"#\u202f###\u202f###,##", "#\u202f###\u202f###,##", 1234567.891, "1\u202f234\u202f567,89"},
+	}
+
+	for _, test := range tests {
+		got := FormatFloat(test.format, test.num)
+		if got != test.formatted {
+			t.Errorf("On %v (%v, %v), got %v, wanted %v",
+				test.name, test.format, test.num, got, test.formatted)
+		}
+	}
+
+	for _, format := range []string{
+		"#,###,##.##",  // a group with two digit-specifiers
+		"#,###.###,##", // two different thousands separators
+	} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("FormatFloat(%q) should have panicked", format)
+				}
+			}()
+			_ = FormatFloat(format, 1234567.891)
+		}()
+	}
+}
