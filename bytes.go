@@ -114,6 +114,7 @@ func humanateBytes(s uint64, base float64, minDigits int, sizes []string) string
 }
 
 // Bytes produces a human-readable representation of an SI size.
+// It rounds the size. Near the uint64 limit, ParseBytes may reject the result.
 //
 // See also: ParseBytes.
 //
@@ -124,6 +125,7 @@ func Bytes(s uint64) string {
 }
 
 // BytesN produces a human-readable representation of an SI size.
+// It rounds the size. Near the uint64 limit, ParseBytes may reject the result.
 // n specifies the total number of digits to output, including the decimal part.
 // If n is less than or equal to the number of digits in the integer part, the decimal part will be omitted.
 //
@@ -137,6 +139,7 @@ func BytesN(s uint64, n int) string {
 }
 
 // IBytes produces a human-readable representation of an IEC size.
+// It rounds the size. Near the uint64 limit, ParseBytes may reject the result.
 //
 // See also: ParseBytes.
 //
@@ -147,6 +150,7 @@ func IBytes(s uint64) string {
 }
 
 // IBytesN produces a human-readable representation of an IEC size.
+// It rounds the size. Near the uint64 limit, ParseBytes may reject the result.
 // n specifies the total number of digits to output, including the decimal part.
 // If n is less than or equal to the number of digits in the integer part, the decimal part will be omitted.
 //
@@ -162,6 +166,7 @@ func IBytesN(s uint64, n int) string {
 
 // ParseBytes parses a string representation of bytes into the number
 // of bytes it represents.
+// A rounded size, such as 16 EiB from IBytes, can exceed the uint64 limit.
 //
 // See Also: Bytes, IBytes.
 //
