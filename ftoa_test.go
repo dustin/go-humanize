@@ -29,6 +29,10 @@ func TestFtoaWithDigits(t *testing.T) {
 		{"1.23, 1", FtoaWithDigits(1.23, 1), "1.2"},
 		{"1.23, 2", FtoaWithDigits(1.23, 2), "1.23"},
 		{"1.23, 3", FtoaWithDigits(1.23, 3), "1.23"},
+		{"0.12345678, 7", FtoaWithDigits(0.12345678, 7), "0.1234567"},
+		{"0.12345678, 8", FtoaWithDigits(0.12345678, 8), "0.12345678"},
+		{"-0.12345678, 8", FtoaWithDigits(-0.12345678, 8), "-0.12345678"},
+		{"1e-7, 7", FtoaWithDigits(1e-7, 7), "0.0000001"},
 	}.validate(t)
 }
 

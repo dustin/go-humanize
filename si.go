@@ -152,6 +152,9 @@ func SI(input float64, unit string) string {
 // e.g. SIWithDigits(2.2345e-12, 2, "F") -> 2.23 pF
 func SIWithDigits(input float64, decimals int, unit string) string {
 	value, prefix := ComputeSI(input)
+	if decimals > 6 {
+		decimals = 6
+	}
 	return FtoaWithDigits(value, decimals) + " " + prefix + unit
 }
 
