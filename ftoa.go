@@ -45,5 +45,9 @@ func Ftoa(num float64) string {
 // FtoaWithDigits converts a float to a string but limits the resulting string
 // to the given number of decimal places, and no trailing zeros.
 func FtoaWithDigits(num float64, digits int) string {
-	return stripTrailingZeros(stripTrailingDigits(strconv.FormatFloat(num, 'f', 6, 64), digits))
+	prec := 6
+	if digits > prec {
+		prec = -1
+	}
+	return stripTrailingZeros(stripTrailingDigits(strconv.FormatFloat(num, 'f', prec, 64), digits))
 }
