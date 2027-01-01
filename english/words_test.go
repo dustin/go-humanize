@@ -31,6 +31,15 @@ func TestPluralWord(t *testing.T) {
 		// ending with 'y' preceded by a consonant
 		{2, "lady", "", "ladies"},
 		{2, "day", "", "days"},
+
+		// capitalization should not change the plural rule
+		{2, "Index", "", "Indices"},
+		{2, "INDEX", "", "INDICES"},
+		{2, "BUSH", "", "BUSHES"},
+		{2, "BOX", "", "BOXES"},
+		{2, "HERO", "", "HEROES"},
+		{2, "CITY", "", "CITIES"},
+		{2, "Day", "", "Days"},
 	}
 	for _, tt := range tests {
 		if got := PluralWord(tt.n, tt.singular, tt.plural); got != tt.want {

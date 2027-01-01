@@ -33,8 +33,19 @@ func PluralWord(quantity int, singular, plural string) string {
 	if plural != "" {
 		return plural
 	}
-	if plural = specialPlurals[singular]; plural != "" {
-		return plural
+	// The plural rules below are about the letters a word ends in, so
+	// match them case-insensitively: "BUSH" and "BOX" pluralize the
+	// same way "bush" and "box" do.
+	lower := strings.ToLower(singular)
+	if plural = specialPlurals[lower]; plural != "" {
+		switch {
+		case singular == strings.ToUpper(singular):
+			return strings.ToUpper(plural)
+		case singular[0] >= 'A' && singular[0] <= 'Z':
+			return strings.ToUpper(plural[:1]) + plural[1:]
+		default:
+			return plural
+		}
 	}
 
 	// We need to guess what the English plural might be.  Keep this
@@ -43,20 +54,26 @@ func PluralWord(quantity int, singular, plural string) string {
 	//
 	// Reference: http://en.wikipedia.org/wiki/English_plural
 
-	for _, ending := range sibilantEndings {
-		if strings.HasSuffix(singular, ending) {
-			return singular + "es"
-		}
-	}
-	l := len(singular)
-	if l >= 2 && singular[l-1] == 'o' && !isVowel[singular[l-2]] {
-		return singular + "es"
-	}
-	if l >= 2 && singular[l-1] == 'y' && !isVowel[singular[l-2]] {
-		return singular[:l-1] + "ies"
+	// Keep an all-caps word all-caps ("BOXES", not "BOXes").
+	es, ies, s := "es", "ies", "s"
+	if l := len(singular); l > 0 && singular[l-1] >= 'A' && singular[l-1] <= 'Z' {
+		es, ies, s = "ES", "IES", "S"
 	}
 
-	return singular + "s"
+	for _, ending := range sibilantEndings {
+		if strings.HasSuffix(lower, ending) {
+			return singular + es
+		}
+	}
+	l := len(lower)
+	if l >= 2 && lower[l-1] == 'o' && !isVowel[lower[l-2]] {
+		return singular + es
+	}
+	if l >= 2 && lower[l-1] == 'y' && !isVowel[lower[l-2]] {
+		return singular[:len(singular)-1] + ies
+	}
+
+	return singular + s
 }
 
 // Plural formats an integer and a string into a single pluralized string.
