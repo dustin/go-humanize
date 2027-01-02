@@ -1,6 +1,7 @@
 package humanize
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -213,5 +214,30 @@ func TestBytesPromoteRoundedUnits(t *testing.T) {
 func BenchmarkBytes(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		Bytes(16.5 * GByte)
+	}
+}
+
+func TestBytesNLargeDigitCount(t *testing.T) {
+	// A digit count large enough that 10^digits (or val*10^digits)
+	// overflows float64 must not turn the result into NaN.
+	for _, tt := range []struct {
+		name   string
+		got    string
+		prefix string
+		suffix string
+	}{
+		{"SI overflow", BytesN(1234567, 310), "1.234566999999999969", " MB"},
+		{"SI far overflow", BytesN(1234567, 1000), "1.234566999999999969", " MB"},
+		{"IEC overflow", IBytesN(1234567, 1000), "1.177374839782714843", " MiB"},
+		{"scaled overflow", BytesN(999999, 310), "999.999", " kB"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if !strings.HasPrefix(tt.got, tt.prefix) || !strings.HasSuffix(tt.got, tt.suffix) {
+				t.Errorf("got %q, want prefix %q and suffix %q", tt.got, tt.prefix, tt.suffix)
+			}
+			if strings.Contains(tt.got, "NaN") {
+				t.Errorf("got %q, must not contain NaN", tt.got)
+			}
+		})
 	}
 }
