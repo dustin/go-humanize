@@ -89,8 +89,16 @@ func humanateBytes(s uint64, base float64, minDigits int, sizes []string) string
 	// to floating point error (see #103).
 	intDigits := countDigits(int64(val))
 	digits := max(minDigits-intDigits, 0)
-	rounding := math.Pow10(digits)
-	val = math.Floor(val*rounding+0.5) / rounding
+	// For a very large digit count the scaling factor, or the scaled
+	// value, overflows float64 and the division below yields NaN or
+	// +Inf. The value is already far more precise than float64 can
+	// represent at that many digits, so skip the manual rounding and
+	// let the formatting round it.
+	if rounding := math.Pow10(digits); !math.IsInf(rounding, 0) {
+		if scaled := val * rounding; !math.IsInf(scaled, 0) {
+			val = math.Floor(scaled+0.5) / rounding
+		}
+	}
 
 	// Rounding may have carried into an additional integer digit (e.g.
 	// 9.996 -> 10.0), which means fewer decimal places should be shown
